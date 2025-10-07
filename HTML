@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD de Lembretes - Sistema Médico</title>
+    <style>
+        :root {
+            --primary-color: #2c7fb8;
+            --secondary-color: #7fcdbb;
+            --accent-color: #edf8b1;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-color: #dee2e6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        .form-section, .list-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #236fa1;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #6bb8a7;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-section select, .filter-section input {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .reminder-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .reminder-item {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background-color: var(--light-color);
+            transition: transform 0.2s;
+        }
+        
+        .reminder-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .reminder-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+        
+        .reminder-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .reminder-content {
+            margin-bottom: 10px;
+        }
+        
+        .reminder-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-pendente {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-concluido {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .check-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #adb5bd;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>CRUD de Lembretes - Sistema de Informações Médicas</h1>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <!-- Seção do Formulário -->
+            <section class="form-section">
+                <h2 class="section-title">Criar/Editar Lembrete</h2>
+                <form id="reminderForm">
+                    <div class="form-group">
+                        <label for="medicamentoId">Medicamento</label>
+                        <select id="medicamentoId" name="medicamentoId" required>
+                            <option value="">Selecione um medicamento</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="titulo">Título do Lembrete</label>
+                        <input type="text" id="titulo" name="titulo" placeholder="Ex: Tomar Paracetamol" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="conteudo">Conteúdo do Lembrete</label>
+                        <textarea id="conteudo" name="conteudo" rows="3" placeholder="Ex: Tomar às 08:00 - Paracetamol 750mg" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dataHora">Data e Hora</label>
+                        <input type="datetime-local" id="dataHora" name="dataHora" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="todoDia" name="todoDia">
+                            <label for="todoDia">Repetir todos os dias</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="check" name="check">
+                            <label for="check">Marcar como concluído</label>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="saveBtn">Salvar Lembrete</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn" style="display: none;">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+            
+            <!-- Seção da Lista -->
+            <section class="list-section">
+                <h2 class="section-title">Lista de Lembretes</h2>
+                
+                <div class="filter-section">
+                    <select id="statusFilter">
+                        <option value="">Todos os status</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="concluido">Concluído</option>
+                    </select>
+                    
+                    <input type="text" id="searchInput" placeholder="Buscar por título...">
+                    
+                    <button class="btn btn-secondary" id="clearFilters">Limpar Filtros</button>
+                </div>
+                
+                <div class="reminder-list" id="reminderList">
+                    <!-- Os lembretes serão carregados aqui dinamicamente -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // URL base do JSON Server
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        // Elementos do DOM
+        const reminderForm = document.getElementById('reminderForm');
+        const medicamentoIdSelect = document.getElementById('medicamentoId');
+        const tituloInput = document.getElementById('titulo');
+        const conteudoTextarea = document.getElementById('conteudo');
+        const dataHoraInput = document.getElementById('dataHora');
+        const todoDiaCheckbox = document.getElementById('todoDia');
+        const checkCheckbox = document.getElementById('check');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const reminderList = document.getElementById('reminderList');
+        const statusFilter = document.getElementById('statusFilter');
+        const searchInput = document.getElementById('searchInput');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        
+        // Variáveis de estado
+        let reminders = [];
+        let medicamentos = [];
+        let editingId = null;
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMedicamentos();
+            loadReminders();
+            setupEventListeners();
+        });
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            reminderForm.addEventListener('submit', handleFormSubmit);
+            cancelBtn.addEventListener('click', cancelEdit);
+            statusFilter.addEventListener('change', filterReminders);
+            searchInput.addEventListener('input', filterReminders);
+            clearFiltersBtn.addEventListener('click', clearFilters);
+        }
+        
+        // Carregar medicamentos do JSON Server
+        async function loadMedicamentos() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/medicamentos`);
+                if (!response.ok) throw new Error('Erro ao carregar medicamentos');
+                
+                medicamentos = await response.json();
+                populateMedicamentosSelect();
+            } catch (error) {
+                console.error('Erro ao carregar medicamentos:', error);
+                alert('Erro ao carregar medicamentos. Verifique se o JSON Server está rodando.');
+            }
+        }
+        
+        // Popular o select de medicamentos
+        function populateMedicamentosSelect() {
+            medicamentoIdSelect.innerHTML = '<option value="">Selecione um medicamento</option>';
+            
+            medicamentos.forEach(medicamento => {
+                if (medicamento.status === 'ativo') {
+                    const option = document.createElement('option');
+                    option.value = medicamento.id;
+                    option.textContent = `${medicamento.nome} - ${medicamento.dose}`;
+                    medicamentoIdSelect.appendChild(option);
+                }
+            });
+        }
+        
+        // Carregar lembretes do JSON Server
+        async function loadReminders() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/lembretes`);
+                if (!response.ok) throw new Error('Erro ao carregar lembretes');
+                
+                reminders = await response.json();
+                renderReminders();
+            } catch (error) {
+                console.error('Erro ao carregar lembretes:', error);
+                alert('Erro ao carregar lembretes. Verifique se o JSON Server está rodando.');
+            }
+        }
+        
+        // Renderizar lista de lembretes
+        function renderReminders(remindersToRender = reminders) {
+            if (remindersToRender.length === 0) {
+                reminderList.innerHTML = `
+                    <div class="empty-state">
+                        <i>📋</i>
+                        <h3>Nenhum lembrete encontrado</h3>
+                        <p>Adicione um novo lembrete usando o formulário ao lado.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            reminderList.innerHTML = '';
+            
+            remindersToRender.forEach(reminder => {
+                const medicamento = medicamentos.find(m => m.id === reminder.medicamentoId);
+                const medicamentoNome = medicamento ? medicamento.nome : 'Medicamento não encontrado';
+                
+                const reminderItem = document.createElement('div');
+                reminderItem.className = 'reminder-item';
+                reminderItem.innerHTML = `
+                    <div class="reminder-header">
+                        <div class="reminder-title">${reminder.titulo}</div>
+                        <div class="reminder-actions">
+                            <button class="btn btn-secondary edit-btn" data-id="${reminder.id}">Editar</button>
+                            <button class="btn btn-danger delete-btn" data-id="${reminder.id}">Excluir</button>
+                        </div>
+                    </div>
+                    <div class="reminder-content">${reminder.conteudo}</div>
+                    <div class="reminder-meta">
+                        <div>
+                            <strong>Medicamento:</strong> ${medicamentoNome} |
+                            <strong>Data/Hora:</strong> ${formatDateTime(reminder.dataHora)} |
+                            <span class="check-status">
+                                <input type="checkbox" class="check-status-toggle" ${reminder.check ? 'checked' : ''} data-id="${reminder.id}">
+                                <span>Concluído</span>
+                            </span>
+                        </div>
+                        <div>
+                            <span class="status-badge ${reminder.status === 'pendente' ? 'status-pendente' : 'status-concluido'}">
+                                ${reminder.status === 'pendente' ? 'Pendente' : 'Concluído'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                
+                reminderList.appendChild(reminderItem);
+            });
+            
+            // Adicionar event listeners aos botões
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editReminder(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    deleteReminder(id);
+                });
+            });
+            
+            document.querySelectorAll('.check-status-toggle').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    toggleReminderStatus(id, this.checked);
+                });
+            });
+        }
+        
+        // Manipular envio do formulário
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                medicamentoId: parseInt(medicamentoIdSelect.value),
+                titulo: tituloInput.value,
+                conteudo: conteudoTextarea.value,
+                dataHora: dataHoraInput.value,
+                todoDia: todoDiaCheckbox.checked,
+                check: checkCheckbox.checked,
+                status: checkCheckbox.checked ? 'concluido' : 'pendente'
+            };
+            
+            try {
+                if (editingId) {
+                    // Atualizar lembrete existente
+                    await fetch(`${API_BASE_URL}/lembretes/${editingId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({...formData, id: editingId})
+                    });
+                } else {
+                    // Criar novo lembrete
+                    await fetch(`${API_BASE_URL}/lembretes`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                }
+                
+                resetForm();
+                await loadReminders();
+                alert(editingId ? 'Lembrete atualizado com sucesso!' : 'Lembrete criado com sucesso!');
+            } catch (error) {
+                console.error('Erro ao salvar lembrete:', error);
+                alert('Erro ao salvar lembrete. Tente novamente.');
+            }
+        }
+        
+        // Editar lembrete
+        function editReminder(id) {
+            const reminder = reminders.find(r => r.id === id);
+            if (!reminder) return;
+            
+            editingId = id;
+            medicamentoIdSelect.value = reminder.medicamentoId;
+            tituloInput.value = reminder.titulo;
+            conteudoTextarea.value = reminder.conteudo;
+            dataHoraInput.value = reminder.dataHora.slice(0, 16); // Formato para datetime-local
+            todoDiaCheckbox.checked = reminder.todoDia;
+            checkCheckbox.checked = reminder.check;
+            
+            saveBtn.textContent = 'Atualizar Lembrete';
+            cancelBtn.style.display = 'inline-block';
+        }
+        
+        // Cancelar edição
+        function cancelEdit() {
+            resetForm();
+        }
+        
+        // Resetar formulário
+        function resetForm() {
+            reminderForm.reset();
+            editingId = null;
+            saveBtn.textContent = 'Salvar Lembrete';
+            cancelBtn.style.display = 'none';
+        }
+        
+        // Excluir lembrete
+        async function deleteReminder(id) {
+            if (!confirm('Tem certeza que deseja excluir este lembrete?')) return;
+            
+            try {
+                await fetch(`${API_BASE_URL}/lembretes/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                await loadReminders();
+                alert('Lembrete excluído com sucesso!');
+            } catch (error) {
+                console.error('Erro ao excluir lembrete:', error);
+                alert('Erro ao excluir lembrete. Tente novamente.');
+            }
+        }
+        
+        // Alternar status do lembrete (concluído/pendente)
+        async function toggleReminderStatus(id, checked) {
+            try {
+                const reminder = reminders.find(r => r.id === id);
+                if (!reminder) return;
+                
+                await fetch(`${API_BASE_URL}/lembretes/${id}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        check: checked,
+                        status: checked ? 'concluido' : 'pendente'
+                    })
+                });
+                
+                await loadReminders();
+            } catch (error) {
+                console.error('Erro ao atualizar status do lembrete:', error);
+                alert('Erro ao atualizar status do lembrete. Tente novamente.');
+            }
+        }
+        
+        // Filtrar lembretes
+        function filterReminders() {
+            const status = statusFilter.value;
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            let filteredReminders = reminders;
+            
+            if (status) {
+                filteredReminders = filteredReminders.filter(reminder => reminder.status === status);
+            }
+            
+            if (searchTerm) {
+                filteredReminders = filteredReminders.filter(reminder => 
+                    reminder.titulo.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            renderReminders(filteredReminders);
+        }
+        
+        // Limpar filtros
+        function clearFilters() {
+            statusFilter.value = '';
+            searchInput.value = '';
+            renderReminders();
+        }
+        
+        // Formatar data e hora
+        function formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            return date.toLocaleString('pt-BR');
+        }
+    </script>
+</body>
+</html>
